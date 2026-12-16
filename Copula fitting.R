@@ -37,3 +37,18 @@ emp <- data.frame(q = qs,
                   lambdaU_emp = sapply(qs, function(q) mean(U[,1] >  1-q & U[,2] > 1-q) / q))
 print(round(emp, 3))
 
+#4.Scatterplot
+set.seed(5261)
+sims <- list(Empirical = U,
+             Gaussian = rCopula(n, fit_gauss@copula),
+             `Student-t` = rCopula(n, fit_t@copula),
+             Clayton = rCopula(n, fit_clay@copula))
+
+png("copula_comparison.png", width = 2400, height = 2400, res = 250)
+par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
+for (m in names(sims)) {
+  plot(sims[[m]], pch = 16, cex = 0.25, xlim = c(0, 1), ylim = c(0, 1),
+       xlab = "u (S&P 500)", ylab = "u (credit)", main = m)
+}
+dev.off()
+
