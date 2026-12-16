@@ -29,6 +29,16 @@ The Student-t copula's finite degrees of freedom imply non-zero tail dependence:
 4. **Probability integral transform.** Standardized residuals mapped to pseudo-observations with the empirical CDF, `u = rank / (n + 1)`.
 5. **Copulas.** Gaussian, Student-t and Clayton fitted by maximum pseudo-likelihood (`copula`); compared on log-likelihood, AIC, BIC, implied Kendall's tau and lower-tail dependence (lambda_L), and checked against empirical tail dependence at the 1%, 2.5%, 5% and 10% quantiles.
 
+## Risk-management application: VaR and ES for a stock/high-yield ETF portfolio
+
+`ETF_VAR_ES.R` applies the same copula-GARCH approach to a tradable portfolio: **$100,000 split 50/50 between SPY (S&P 500 ETF) and HYG (high-yield corporate bond ETF)**, using daily prices from Yahoo Finance (Apr 2007 – Oct 2026).
+
+1. **Marginals:** for each ETF, picks the best ARMA(p,q)-GARCH(1,1) by BIC over p, q in {0, 1}, GJR-GARCH vs. eGARCH, and Student-t vs. skewed-t errors; checks residuals with Ljung-Box.
+2. **Copulas:** fits Gaussian, Student-t, Clayton, Gumbel and Frank copulas to the pseudo-observations and reports log-likelihood, AIC, BIC and lower/upper tail dependence.
+3. **Simulation:** draws 100,000 joint shocks from each fitted copula (seed 5261), maps them back to returns through the fitted GARCH marginals, and computes the portfolio's **one-day 95% and 99% VaR and Expected Shortfall**, compared with historical simulation.
+
+This shows how much the choice of copula, and in particular ignoring tail dependence with a Gaussian copula, changes the capital a risk manager would hold against joint crashes.
+
 ## Repository
 
 | File | Step | Output |
@@ -38,6 +48,7 @@ The Student-t copula's finite degrees of freedom imply non-zero tail dependence:
 | `residual_fitting.R` | Credit marginal: BIC search, diagnostics; saves both residual series | `standardized_residuals.csv` |
 | `PIT.R` | Pseudo-observations and copula scatterplot | `pseudo_observations.csv`, `copula_scatter.png` |
 | `Copula fitting.R` | Fit and compare the three copulas; empirical tail dependence | comparison table |
+| `ETF_VAR_ES.R` | Standalone: SPY/HYG copula-GARCH, simulated VaR and ES | `ETF price.csv`, `ETF copula results.csv`, `ETF VAR ES result.csv` |
 
 ## Reproducing
 
@@ -60,6 +71,12 @@ source("Copula fitting.R")
 ```
 
 > The scripts currently read and write files in a local folder (`C:/Users/.../stats/`). Change those paths to your own data folder before running.
+
+The ETF risk script needs no Bloomberg data; it downloads prices itself (requires `quantmod`, `rugarch` and `copula`, and an internet connection):
+```r
+source("ETF_VAR_ES.R")
+```
+It writes its output CSVs to the current working directory. Its first line installs `quantmod` and `rugarch`; skip that line if you already have them.
 
 `clean_data.py` prints sanity checks: the OAS should start around 300-400 bp, peak near 2,000 bp in late 2008, and the script should report 5,206 trading days.
 
